@@ -13,3 +13,43 @@ function StatCard({ title, value }: StatCardProps) {
 }
 
 export default StatCard;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// interface statCardProps{
+//   title: string;
+//   value: number;
+// };
+
+// function StatCard({title, value}: statCardProps){
+//   return (
+//     <div>
+//       <p>{title}</p>
+//       <p>{value}</p>
+//     </div>
+//   )
+// }
+
+// export default StatCard;

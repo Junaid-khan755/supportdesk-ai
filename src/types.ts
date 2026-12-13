@@ -9,3 +9,4 @@ export interface Ticket {
     status: TicketStatus;
     date: string;
 }
+
