@@ -27,7 +27,7 @@ const handleFormSubmit = (e: React.SubmitEvent<HTMLFormElement>) =>{
 }
 
 return (
-    <div className="form">
+    <div className="createTicket">
         <h2>Create a new Ticket </h2>
         
         <form onSubmit={handleFormSubmit}>
@@ -37,7 +37,7 @@ return (
             <label style={{marginRight: "10px" }}>Subject:</label>
             <input type="text" name="subject" value={subject} required={true} onChange={handleChange}  />
 
-            <button className="form-btn" >Submit</button>
+            <button className="form-btn" type="submit" >Submit</button>
         </form>
     </div>
 )

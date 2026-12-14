@@ -5,7 +5,7 @@ import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import StatCard from "./components/StatCard";
 import TicketTable from "./components/TicketTable";
-import CreateTicketForm from "./components/CreateTicketForm";
+import TicketForm from "./components/TicketForm";
 
 
 function App() {
@@ -14,6 +14,9 @@ function App() {
   const [tickets, setTickets] = useState<Ticket[]>(sampleTickets);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingTicketId, setEditingTicketId] =
+  useState<number | null>(null);
 
   // Calculate statistics from the sample data
   const totalTickets = tickets.length;
@@ -26,17 +29,54 @@ function App() {
     setTickets((prevTickets) => prevTickets.filter(ticket => ticket.id !== t))
   }
 
-  const handleCreateTicket = (customerName: string, subject: string ) => {
+  const handleCreateTicket = (
+  customerName: string,
+  subject: string
+) => {
+  const newTicket: Ticket = {
+    id: Date.now(),
+    customerName,
+    subject,
+    status: "Open",
+    date: new Date().toLocaleDateString(),
+  };
 
-    const newTicket: Ticket = {
-       id: Date.now(),
-       customerName: customerName,
-       subject: subject,
-       status: "Open",
-       date: new Date().toLocaleDateString(),
-    }
-     setTickets((prevTickets) => [...prevTickets, newTicket]);
+  setTickets(prevTickets => [...prevTickets, newTicket]);
+
+  closeForm();
+};
+
+  const handleCreateClick = () =>{
+    setEditingTicketId(null);
+    setIsFormOpen(true);
+    
   }
+  
+  const editingTicket = tickets.find(
+    ticket => ticket.id === editingTicketId 
+  )
+  const handleEditClick = (id: number) =>{
+    setEditingTicketId(id);
+    setIsFormOpen(true)
+  } 
+
+  const handleEditTicket = (customerName: string, subject: string) => {
+    if (editingTicketId === null) return;
+
+    setTickets(prevTickets =>
+      prevTickets.map(ticket =>
+        ticket.id === editingTicketId
+          ? { ...ticket, customerName, subject }
+          : ticket
+      )
+  );
+
+  closeForm();
+};
+const closeForm = () => {
+  setIsFormOpen(false);
+  setEditingTicketId(null);
+};
 
 
   // Search 
@@ -78,26 +118,79 @@ function App() {
               <section className="card">
                 <h2>Recent Tickets</h2>
                 
-                <TicketTable tickets={filteredTickets} handleDelete={handleDelete}/>  
+                <TicketTable tickets={filteredTickets} handleDelete={handleDelete} handleEditClick={handleEditClick}/>  
              
               </section>
             </>
           )}
 
-          {activePage === "Tickets" && (
+          {activePage === "Tickets" && (<>
             <section className="card">
               <h2>All Tickets</h2>
-             <TicketTable tickets={filteredTickets} handleDelete={handleDelete}/>  
+             <TicketTable tickets={filteredTickets} handleDelete={handleDelete} handleEditClick={handleEditClick} />  
             </section>
+            <button className="create-ticket-btn" onClick={handleCreateClick}>Create new Ticket</button>
+            </>
           )}
 
           {activePage === "Settings" && (
             <section className="card">
               <h2>Settings</h2>
               <p>Settings will go here.</p>
-              <CreateTicketForm onCreateTicket={handleCreateTicket} />
+              
             </section>
           )}
+          {isFormOpen && (
+  <div
+    className="modal-overlay"
+    onClick={closeForm}
+  >
+    <div
+      className="modal-content"
+      onClick={(e) => e.stopPropagation()}
+    >
+
+      <div className="modal-header">
+        <div>
+          <h2>
+            {editingTicketId === null
+              ? "Create New Ticket"
+              : "Edit Ticket"}
+          </h2>
+
+          <p>
+            {editingTicketId === null
+              ? "Fill in the details to create a new support ticket."
+              : "Update the information for this support ticket."}
+          </p>
+        </div>
+
+        <button
+          className="modal-close"
+          onClick={closeForm}
+          type="button"
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+      </div>
+
+      <TicketForm
+        key={editingTicketId ?? "create"}
+        mode={editingTicketId === null ? "create" : "edit"}
+        initialCustomerName={editingTicket?.customerName ?? ""}
+        initialSubject={editingTicket?.subject ?? ""}
+        onSubmit={
+          editingTicketId === null
+            ? handleCreateTicket
+            : handleEditTicket
+        }
+        onCancel={closeForm}
+      />
+
+    </div>
+  </div>
+)}
         </main>
       </div>
     </div>

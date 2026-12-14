@@ -21,15 +21,30 @@ function Header({ handleSearchBtn }: headerProps) {
     <header className="header">
       <h1>SupportDesk AI</h1>
       
-      <form onSubmit={handleSearch}>
-         <input id="searchInput" type="search" value={searchData} onChange={handleChange} />
-         <button className="search-btn" type="submit" >Search</button>
-         <select value={selectedStatus} onChange={(e)=> setSelectedStatus(e.target.value) }>
-          <option value="">All statuses</option>
-          <option value="Open">Open</option>
-          <option value="In Progress">In progress</option>
-          <option value="Resolved">Resolved</option>
-         </select>
+      <form className="header-controls" onSubmit={handleSearch}>
+    <input
+      id="searchInput"
+      type="search"
+      placeholder="Search tickets..."
+      value={searchData}
+      onChange={handleChange}
+    />
+
+    <button className="search-btn" type="submit">
+      Search
+    </button>
+
+    <select
+      className="status-select"
+      value={selectedStatus}
+      onChange={(e) => setSelectedStatus(e.target.value)}
+    >
+      <option value="">All statuses</option>
+      <option value="Open">Open</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Resolved">Resolved</option>
+    </select>
+         
       </form>
      
     </header>
